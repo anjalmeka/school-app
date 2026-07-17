@@ -28,6 +28,13 @@ class StudentMarksCalculationTests(unittest.TestCase):
         self.assertEqual(summary["percentage"], "70.0")
         self.assertEqual(summary["grade"], "C")
 
+    def test_get_cell_value_handles_short_rows(self):
+        row = ("1", "Student Name")
+
+        value = app._get_cell_value(row, 1)
+
+        self.assertEqual(value, "Student Name")
+
 
 if __name__ == "__main__":
     unittest.main()

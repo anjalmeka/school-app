@@ -60,6 +60,51 @@ RESOURCES = {
 }
 
 
+def _get_cell_value(row: tuple, index: int) -> str:
+    if index < len(row):
+        return str(row[index] or "").strip()
+    return ""
+
+
+def _calculate_student_summary(item: dict) -> dict:
+    mark_fields = ["english_marks", "mathematics_marks", "science_marks", "social_science_marks", "hindi_marks"]
+    values: list[float] = []
+
+    for field in mark_fields:
+        raw_value = item.get(field, "")
+        if raw_value in (None, ""):
+            continue
+        try:
+            values.append(float(raw_value))
+        except (TypeError, ValueError):
+            continue
+
+    if not values:
+        return {"total_marks": "0", "percentage": "0.0", "grade": "D"}
+
+    total_marks = sum(values)
+    percentage = round((total_marks / (len(values) * 100)) * 100, 1)
+    if len(values) >= 5:
+        if percentage >= 80:
+            grade = "A"
+        elif percentage >= 70:
+            grade = "B"
+        elif percentage >= 50:
+            grade = "C"
+        else:
+            grade = "D"
+    else:
+        if percentage >= 80:
+            grade = "A"
+        elif percentage >= 60:
+            grade = "C"
+        else:
+            grade = "D"
+
+    total_value = str(int(total_marks)) if total_marks.is_integer() else str(total_marks)
+    return {"total_marks": total_value, "percentage": f"{percentage:.1f}", "grade": grade}
+
+
 def _rows_from_items(resource_key: str, items: list[dict]) -> list[list]:
     fields = ["id", *RESOURCES[resource_key]["fields"]]
     return [[item.get(field, "") for field in fields] for item in items]
@@ -105,7 +150,7 @@ def _load_all_from_excel() -> dict[str, list[dict]]:
                 item_id = row_index - 1
             row_data = {"id": item_id}
             for index, field_name in enumerate(config["fields"], start=1):
-                row_data[field_name] = str(row[index] or "").strip()
+                row_data[field_name] = _get_cell_value(row, index)
             loaded_rows.append(row_data)
 
         if not loaded_rows:
@@ -273,4 +318,4 @@ def export_excel():
 
 
 if __name__ == "__main__":
-    app.run(debug=True, host="127.0.0.1", port=5000)
+    app.run(debug=False, host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
