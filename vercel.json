@@ -1,10 +1,15 @@
 {
   "version": 2,
-  "name": "i-school-edumeta",
   "builds": [
     {
       "src": "frontend/**",
       "use": "@vercel/static"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "/frontend/$1"
     }
   ]
 }
