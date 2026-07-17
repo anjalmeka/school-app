@@ -1,0 +1,956 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>School ERP Dashboard</title>
+    <style>
+      :root {
+        --bg: #f5f9ff;
+        --card: #ffffff;
+        --text: #0f172a;
+        --muted: #5b6b86;
+        --border: #dbeafe;
+        --primary: #2563eb;
+        --primary-2: #3b82f6;
+        --success: #059669;
+        --danger: #dc2626;
+        --warning: #d97706;
+        --soft-blue: #eff6ff;
+      }
+
+      * {
+        box-sizing: border-box;
+        font-family: "Segoe UI", Arial, sans-serif;
+      }
+
+      body {
+        margin: 0;
+        color: var(--text);
+        background: linear-gradient(135deg, #f8fdff 0%, #eef7ff 45%, #eaf4ff 100%);
+      }
+
+      .layout {
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: 250px 1fr;
+      }
+
+      .sidebar {
+        background: linear-gradient(180deg, #0f3c7a 0%, #2563eb 45%, #3b82f6 100%);
+        color: #fff;
+        padding: 18px 14px;
+        box-shadow: 6px 0 24px rgba(37, 99, 235, 0.2);
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+      }
+
+      .logo {
+        font-size: 24px;
+        font-weight: 900;
+        letter-spacing: 0.3px;
+        margin-bottom: 6px;
+      }
+
+      .logo-sub {
+        margin: 0 0 14px;
+        color: #c7d2fe;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .nav-btn {
+        width: 100%;
+        text-align: left;
+        border: 1px solid transparent;
+        color: #f8fbff;
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 10px;
+        padding: 11px 12px;
+        margin: 4px 0;
+        cursor: pointer;
+        font-weight: 700;
+        transition: background 0.2s ease;
+      }
+
+      .nav-btn:hover,
+      .nav-btn.active {
+        background: rgba(255, 255, 255, 0.18);
+        border-color: rgba(255, 255, 255, 0.25);
+      }
+
+      .excel-path {
+        margin-top: 14px;
+        font-size: 12px;
+        color: #c7d2fe;
+        line-height: 1.5;
+      }
+
+      .excel-path code {
+        display: inline-block;
+        margin-top: 5px;
+        background: rgba(0, 0, 0, 0.18);
+        color: #e0e7ff;
+        border-radius: 6px;
+        padding: 2px 6px;
+      }
+
+      .content {
+        padding: 14px 14px 14px 14px;
+      }
+
+      .hero-panel {
+        background: linear-gradient(135deg, #eff6ff 0%, #ffffff 55%, #f8fbff 100%);
+        border: 1px solid #dbeafe;
+        border-radius: 18px;
+        padding: 22px;
+        margin-bottom: 12px;
+        box-shadow: 0 12px 28px rgba(37, 99, 235, 0.08);
+      }
+
+      .hero-top {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+
+      .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #dbeafe;
+        color: #1d4ed8;
+        padding: 7px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .hero-title {
+        font-size: 32px;
+        font-weight: 900;
+        line-height: 1.15;
+        color: #0f3c7a;
+        margin: 10px 0 6px;
+      }
+
+      .hero-subtitle {
+        color: #4b5563;
+        margin: 0;
+        max-width: 760px;
+        line-height: 1.7;
+        font-size: 15px;
+        font-weight: 600;
+      }
+
+      .hero-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 10px;
+        margin-top: 16px;
+      }
+
+      .hero-stat {
+        background: #ffffff;
+        border: 1px solid #e2ecff;
+        border-radius: 12px;
+        padding: 10px 12px;
+      }
+
+      .hero-stat strong {
+        display: block;
+        font-size: 18px;
+        color: #0f3c7a;
+      }
+
+      .hero-stat span {
+        font-size: 12px;
+        color: #64748b;
+      }
+
+      .topbar {
+        background: rgba(255, 255, 255, 0.97);
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 16px 18px;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        box-shadow: 0 10px 24px rgba(37, 99, 235, 0.08);
+      }
+
+      .topbar-right {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .pill {
+        background: var(--soft-blue);
+        color: #1d4ed8;
+        border: 1px solid #bfdbfe;
+        padding: 6px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .btn {
+        border: none;
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      .btn-primary {
+        color: #fff;
+        background: linear-gradient(90deg, var(--primary), var(--primary-2));
+        box-shadow: 0 8px 16px rgba(37, 99, 235, 0.2);
+      }
+
+      .btn-danger {
+        color: #fff;
+        background: linear-gradient(90deg, #ef4444, #f97316);
+      }
+
+      .btn:hover {
+        filter: brightness(1.06);
+        transform: translateY(-1px);
+      }
+
+      .card {
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 16px;
+        margin-bottom: 12px;
+        background: linear-gradient(180deg, #ffffff 0%, #f9fcff 100%);
+        box-shadow: 0 12px 24px rgba(37, 99, 235, 0.06);
+      }
+
+      h1,
+      h2 {
+        margin: 0 0 8px;
+      }
+
+      .subtitle {
+        margin: 0;
+        color: var(--muted);
+      }
+
+      .status {
+        margin-top: 8px;
+        font-weight: 700;
+        color: var(--success);
+        min-height: 20px;
+      }
+
+      .status.error {
+        color: var(--danger);
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      .home-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 10px;
+      }
+
+      .metric {
+        border: 1px solid #dbeafe;
+        border-radius: 14px;
+        padding: 12px;
+        background: linear-gradient(180deg, #ffffff, #f8fbff);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.8);
+      }
+
+      a.metric-link {
+        display: block;
+        text-decoration: none;
+        color: inherit;
+        cursor: pointer;
+        transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+      }
+
+      a.metric-link:hover {
+        border-color: #bfdbfe;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12);
+      }
+
+      a.metric-link:hover .metric-title {
+        color: var(--primary);
+      }
+
+      .metric-title {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .metric-value {
+        font-size: 28px;
+        font-weight: 900;
+        margin-top: 4px;
+        color: #0f3c7a;
+      }
+
+      .toolbar {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+
+      input {
+        width: 100%;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 10px 12px;
+        background: #fcfdff;
+        outline: none;
+      }
+
+      input:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+      }
+
+      form {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 10px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      th,
+      td {
+        border-bottom: 1px solid #e9eeff;
+        padding: 10px;
+        text-align: left;
+      }
+
+      th {
+        background: linear-gradient(90deg, #eff6ff, #dbeafe);
+        color: #1d4ed8;
+      }
+
+      tbody tr:nth-child(even) {
+        background: #f8fbff;
+      }
+
+      tbody tr:hover {
+        background: #f1f7ff;
+      }
+
+      .actions {
+        display: flex;
+        gap: 8px;
+      }
+
+      .empty-state {
+        padding: 16px;
+        border: 1px dashed #cbd5e1;
+        border-radius: 10px;
+        color: var(--muted);
+        text-align: center;
+      }
+
+      .modal-wrap {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.45);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 2000;
+      }
+
+      .modal-wrap.open {
+        display: flex;
+      }
+
+      .modal {
+        width: min(640px, 100%);
+        background: #fff;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        padding: 16px;
+      }
+
+      .modal-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+
+      .loading {
+        position: fixed;
+        inset: 0;
+        background: rgba(255, 255, 255, 0.7);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 3000;
+        font-weight: 700;
+        color: #312e81;
+      }
+
+      .loading.open {
+        display: flex;
+      }
+
+      @media (max-width: 980px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="logo">I School</div>
+        <div class="logo-sub">Edumeta Chengicherla, Hyderabad</div>
+        <button class="nav-btn active" data-page="home">Home</button>
+        <button class="nav-btn" data-page="students">Students</button>
+        <button class="nav-btn" data-page="marks">Student Marks</button>
+        <button class="nav-btn" data-page="academic-calendar">Academic Calendar</button>
+        <button class="nav-btn" data-page="holidays">Holiday List</button>
+        <button class="nav-btn" data-page="fee-structure">Fee Structure</button>
+        <button class="nav-btn" data-page="fee-details">Fee Details</button>
+
+        <div class="excel-path">
+          Live Excel file:
+          <code>C:\Users\anjal\Downloads\School-Data.xlsx</code>
+        </div>
+      </aside>
+
+      <main class="content">
+        <section class="topbar">
+          <div>
+            <div id="pageTitle" style="font-size: 24px; font-weight: 900; color: #0f3c7a;">Home</div>
+            <p id="pageSubtitle" class="subtitle" style="font-size: 14px; font-weight: 600;">Live school analytics and fast data management.</p>
+          </div>
+          <div class="topbar-right">
+            <span class="pill" id="lastSyncPill">Last Sync: -</span>
+            <button class="btn btn-primary" id="refreshBtn">Refresh Data</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <div id="statusText" class="status"></div>
+        </section>
+
+        <section id="homeSection" class="card">
+          <div class="hero-panel">
+            <div class="hero-top">
+              <div>
+                <div class="hero-badge">✅ Official School Dashboard</div>
+                <h2 class="hero-title">I School Edumeta Chengicherla, Hyderabad</h2>
+                <p class="hero-subtitle">A student-focused learning environment that combines academic excellence, transparent record management, and smooth communication for parents, teachers, and administrators.</p>
+              </div>
+              <button class="btn btn-primary">Admissions Open</button>
+            </div>
+            <div class="hero-stats">
+              <div class="hero-stat">
+                <strong>2,500+</strong>
+                <span>Students Enrolled</span>
+              </div>
+              <div class="hero-stat">
+                <strong>95%</strong>
+                <span>Academic Performance</span>
+              </div>
+              <div class="hero-stat">
+                <strong>24/7</strong>
+                <span>Student Support</span>
+              </div>
+            </div>
+          </div>
+          <h2>Dashboard Summary</h2>
+          <div id="homeMetrics" class="home-grid"></div>
+        </section>
+
+        <section id="moduleSection" class="hidden">
+          <div class="card">
+            <h2 id="moduleHeading"></h2>
+            <form id="moduleForm"></form>
+          </div>
+
+          <div class="card">
+            <div class="toolbar">
+              <input id="searchInput" type="text" placeholder="Search current table..." />
+              <button id="clearSearchBtn" class="btn">Clear Search</button>
+            </div>
+            <h2 id="tableHeading"></h2>
+            <div id="tableWrapper">
+              <table>
+                <thead>
+                  <tr id="tableHeadRow"></tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="editModalWrap" class="modal-wrap">
+      <div class="modal">
+        <div class="modal-head">
+          <h2 id="editModalTitle">Edit Record</h2>
+          <button id="closeModalBtn" class="btn">Close</button>
+        </div>
+        <form id="editForm"></form>
+      </div>
+    </div>
+
+    <div id="loadingLayer" class="loading">Syncing with backend...</div>
+
+    <script>
+      const API_BASE = "/api";
+      const modules = {
+        students: {
+          label: "Students",
+          subtitle: "Manage student records.",
+          fields: [
+            { key: "name", label: "Student Name" },
+            { key: "standard_class", label: "Standard/Class" },
+          ],
+        },
+        marks: {
+          label: "Student Marks",
+          subtitle: "Track subject-wise marks.",
+          fields: [
+            { key: "student_name", label: "Student Name" },
+            { key: "english", label: "English" },
+            { key: "maths", label: "Maths" },
+            { key: "telugu", label: "Telugu" },
+            { key: "total_marks", label: "Total Marks" },
+            { key: "test_details", label: "Test Details" },
+          ],
+        },
+        "academic-calendar": {
+          label: "Academic Calendar",
+          subtitle: "Events and important academic dates.",
+          fields: [
+            { key: "event_name", label: "Event Name" },
+            { key: "event_date", label: "Event Date (YYYY-MM-DD)" },
+            { key: "description", label: "Description" },
+          ],
+        },
+        holidays: {
+          label: "Holiday List",
+          subtitle: "School holiday schedule.",
+          fields: [
+            { key: "holiday_name", label: "Holiday Name" },
+            { key: "holiday_date", label: "Holiday Date (YYYY-MM-DD)" },
+          ],
+        },
+        "fee-structure": {
+          label: "Fee Structure",
+          subtitle: "Class-wise fee setup.",
+          fields: [
+            { key: "class_name", label: "Class Name" },
+            { key: "tuition_fee", label: "Tuition Fee" },
+            { key: "kit_fee", label: "Kit Fee" },
+          ],
+        },
+        "fee-details": {
+          label: "Fee Details",
+          subtitle: "Student payment status and balance.",
+          fields: [
+            { key: "student_name", label: "Student Name" },
+            { key: "class_name", label: "Class Name" },
+            { key: "total_fee", label: "Total Fee" },
+            { key: "paid_fee", label: "Paid Fee" },
+            { key: "balance_fee", label: "Balance Fee" },
+          ],
+        },
+      };
+
+      const statusText = document.getElementById("statusText");
+      const lastSyncPill = document.getElementById("lastSyncPill");
+      const loadingLayer = document.getElementById("loadingLayer");
+      const homeSection = document.getElementById("homeSection");
+      const moduleSection = document.getElementById("moduleSection");
+      const homeMetrics = document.getElementById("homeMetrics");
+      const moduleHeading = document.getElementById("moduleHeading");
+      const tableHeading = document.getElementById("tableHeading");
+      const tableHeadRow = document.getElementById("tableHeadRow");
+      const tableBody = document.getElementById("tableBody");
+      const tableWrapper = document.getElementById("tableWrapper");
+      const moduleForm = document.getElementById("moduleForm");
+      const pageTitle = document.getElementById("pageTitle");
+      const pageSubtitle = document.getElementById("pageSubtitle");
+      const navButtons = document.querySelectorAll(".nav-btn[data-page]");
+      const searchInput = document.getElementById("searchInput");
+      const clearSearchBtn = document.getElementById("clearSearchBtn");
+      const refreshBtn = document.getElementById("refreshBtn");
+      const editModalWrap = document.getElementById("editModalWrap");
+      const editModalTitle = document.getElementById("editModalTitle");
+      const closeModalBtn = document.getElementById("closeModalBtn");
+      const editForm = document.getElementById("editForm");
+
+      let activePage = "home";
+      let cachedData = {};
+      let searchText = "";
+      let editRecordId = null;
+
+      function setLoading(show) {
+        loadingLayer.classList.toggle("open", show);
+      }
+
+      function markSync() {
+        lastSyncPill.textContent = `Last Sync: ${new Date().toLocaleTimeString()}`;
+      }
+
+      function showStatus(message, isError = false) {
+        statusText.textContent = message;
+        statusText.classList.toggle("error", isError);
+        setTimeout(() => {
+          if (statusText.textContent === message) {
+            statusText.textContent = "";
+            statusText.classList.remove("error");
+          }
+        }, 2500);
+      }
+
+      async function apiRequest(url, options = {}) {
+        const response = await fetch(url, options);
+        let body = null;
+        try {
+          body = await response.json();
+        } catch (_err) {
+          body = null;
+        }
+        if (!response.ok) {
+          throw new Error(body?.error || "Request failed");
+        }
+        return body;
+      }
+
+      async function getData(resource) {
+        const data = await apiRequest(`${API_BASE}/${resource}`);
+        cachedData[resource] = data;
+        return data;
+      }
+
+      function filterRows(resource, rows) {
+        if (!searchText.trim()) return rows;
+        const fields = modules[resource].fields.map((f) => f.key);
+        const query = searchText.toLowerCase();
+        return rows.filter((row) => {
+          const values = [row.id, ...fields.map((f) => row[f] ?? "")].join(" ").toLowerCase();
+          return values.includes(query);
+        });
+      }
+
+      async function refreshHome() {
+        const resources = Object.keys(modules);
+        await Promise.all(resources.map((resource) => getData(resource)));
+        homeMetrics.innerHTML = "";
+        resources.forEach((resource) => {
+          const metric = document.createElement("a");
+          metric.className = "metric metric-link";
+          metric.href = `#${resource}`;
+          metric.innerHTML = `
+            <div class="metric-title">${modules[resource].label}</div>
+            <div class="metric-value">${(cachedData[resource] || []).length}</div>
+          `;
+          metric.addEventListener("click", (event) => {
+            event.preventDefault();
+            openPage(resource);
+          });
+          homeMetrics.appendChild(metric);
+        });
+      }
+
+      function renderCreateForm(resource) {
+        const config = modules[resource];
+        moduleForm.innerHTML = "";
+        config.fields.forEach((field) => {
+          const input = document.createElement("input");
+          input.name = field.key;
+          input.required = true;
+          input.placeholder = field.label;
+          moduleForm.appendChild(input);
+        });
+        const submit = document.createElement("button");
+        submit.type = "submit";
+        submit.className = "btn btn-primary";
+        submit.textContent = "Add Record";
+        moduleForm.appendChild(submit);
+
+        moduleForm.onsubmit = async (event) => {
+          event.preventDefault();
+          try {
+            setLoading(true);
+            const payload = {};
+            config.fields.forEach((field) => {
+              payload[field.key] = moduleForm.elements[field.key].value.trim();
+            });
+            await apiRequest(`${API_BASE}/${resource}`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload),
+            });
+            moduleForm.reset();
+            await renderTable(resource);
+            await refreshHome();
+            showStatus("Saved successfully. Excel and UI are in sync.");
+            markSync();
+          } catch (error) {
+            showStatus(error.message, true);
+          } finally {
+            setLoading(false);
+          }
+        };
+      }
+
+      async function renderTable(resource) {
+        const rows = await getData(resource);
+        const config = modules[resource];
+        const filteredRows = filterRows(resource, rows);
+
+        tableHeadRow.innerHTML = "";
+        ["ID", ...config.fields.map((f) => f.label), "Actions"].forEach((header) => {
+          const th = document.createElement("th");
+          th.textContent = header;
+          tableHeadRow.appendChild(th);
+        });
+
+        tableBody.innerHTML = "";
+        if (!filteredRows.length) {
+          tableWrapper.innerHTML = `<div class="empty-state">No records found for current filter.</div>`;
+          return;
+        }
+
+        tableWrapper.innerHTML = `
+          <table>
+            <thead><tr id="tableHeadRow"></tr></thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        `;
+        const dynamicHead = document.getElementById("tableHeadRow");
+        const dynamicBody = document.getElementById("tableBody");
+        ["ID", ...config.fields.map((f) => f.label), "Actions"].forEach((header) => {
+          const th = document.createElement("th");
+          th.textContent = header;
+          dynamicHead.appendChild(th);
+        });
+
+        filteredRows.forEach((row) => {
+          const tr = document.createElement("tr");
+          const cols = [`${row.id}`, ...config.fields.map((f) => row[f.key] ?? "")];
+          cols.forEach((value) => {
+            const td = document.createElement("td");
+            td.textContent = value;
+            tr.appendChild(td);
+          });
+          const actionTd = document.createElement("td");
+          actionTd.className = "actions";
+          actionTd.innerHTML = `
+            <button class="btn btn-primary" data-action="edit" data-id="${row.id}">Edit</button>
+            <button class="btn btn-danger" data-action="delete" data-id="${row.id}">Delete</button>
+          `;
+          tr.appendChild(actionTd);
+          dynamicBody.appendChild(tr);
+        });
+      }
+
+      function openEditModal(resource, item) {
+        const config = modules[resource];
+        editRecordId = item.id;
+        editModalTitle.textContent = `Edit ${config.label} #${item.id}`;
+        editForm.innerHTML = "";
+        config.fields.forEach((field) => {
+          const input = document.createElement("input");
+          input.name = field.key;
+          input.placeholder = field.label;
+          input.required = true;
+          input.value = item[field.key] ?? "";
+          editForm.appendChild(input);
+        });
+        const submit = document.createElement("button");
+        submit.type = "submit";
+        submit.className = "btn btn-primary";
+        submit.textContent = "Save Changes";
+        editForm.appendChild(submit);
+        editModalWrap.classList.add("open");
+      }
+
+      function closeEditModal() {
+        editModalWrap.classList.remove("open");
+        editRecordId = null;
+      }
+
+      async function openPage(page) {
+        activePage = page;
+        searchText = "";
+        searchInput.value = "";
+        navButtons.forEach((btn) => btn.classList.toggle("active", btn.dataset.page === page));
+        if (page === "home") {
+          pageTitle.textContent = "Home";
+          pageSubtitle.textContent = "Live school analytics and fast data management.";
+          homeSection.classList.remove("hidden");
+          moduleSection.classList.add("hidden");
+          setLoading(true);
+          try {
+            await refreshHome();
+            markSync();
+          } catch (error) {
+            showStatus(error.message, true);
+          } finally {
+            setLoading(false);
+          }
+          return;
+        }
+
+        const config = modules[page];
+        pageTitle.textContent = config.label;
+        pageSubtitle.textContent = config.subtitle;
+        moduleHeading.textContent = `Add ${config.label} Record`;
+        tableHeading.textContent = `${config.label} Data`;
+        homeSection.classList.add("hidden");
+        moduleSection.classList.remove("hidden");
+        renderCreateForm(page);
+        setLoading(true);
+        try {
+          await renderTable(page);
+          markSync();
+        } catch (error) {
+          showStatus(error.message, true);
+        } finally {
+          setLoading(false);
+        }
+      }
+
+      document.addEventListener("click", async (event) => {
+        const button = event.target.closest("button[data-action]");
+        if (!button || activePage === "home") return;
+        const id = Number(button.dataset.id);
+        const action = button.dataset.action;
+        const row = (cachedData[activePage] || []).find((r) => r.id === id);
+        if (!row) return;
+
+        if (action === "edit") {
+          openEditModal(activePage, row);
+          return;
+        }
+
+        if (action === "delete") {
+          try {
+            setLoading(true);
+            await apiRequest(`${API_BASE}/${activePage}/${id}`, { method: "DELETE" });
+            await renderTable(activePage);
+            await refreshHome();
+            showStatus("Deleted successfully. Excel and UI are in sync.");
+            markSync();
+          } catch (error) {
+            showStatus(error.message, true);
+          } finally {
+            setLoading(false);
+          }
+        }
+      });
+
+      editForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!editRecordId || activePage === "home") return;
+        try {
+          setLoading(true);
+          const payload = {};
+          modules[activePage].fields.forEach((field) => {
+            payload[field.key] = editForm.elements[field.key].value.trim();
+          });
+          await apiRequest(`${API_BASE}/${activePage}/${editRecordId}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          closeEditModal();
+          await renderTable(activePage);
+          await refreshHome();
+          showStatus("Updated successfully. Excel and UI are in sync.");
+          markSync();
+        } catch (error) {
+          showStatus(error.message, true);
+        } finally {
+          setLoading(false);
+        }
+      });
+
+      closeModalBtn.addEventListener("click", closeEditModal);
+      editModalWrap.addEventListener("click", (event) => {
+        if (event.target === editModalWrap) closeEditModal();
+      });
+
+      searchInput.addEventListener("input", async (event) => {
+        searchText = event.target.value;
+        if (activePage !== "home") {
+          try {
+            await renderTable(activePage);
+          } catch (error) {
+            showStatus(error.message, true);
+          }
+        }
+      });
+
+      clearSearchBtn.addEventListener("click", async () => {
+        searchText = "";
+        searchInput.value = "";
+        if (activePage !== "home") {
+          try {
+            await renderTable(activePage);
+          } catch (error) {
+            showStatus(error.message, true);
+          }
+        }
+      });
+
+      refreshBtn.addEventListener("click", async () => {
+        try {
+          setLoading(true);
+          if (activePage === "home") {
+            await refreshHome();
+          } else {
+            await renderTable(activePage);
+            await refreshHome();
+          }
+          showStatus("Refreshed from backend.");
+          markSync();
+        } catch (error) {
+          showStatus(error.message, true);
+        } finally {
+          setLoading(false);
+        }
+      });
+
+      navButtons.forEach((button) => {
+        button.addEventListener("click", () => openPage(button.dataset.page));
+      });
+
+      openPage("home");
+    </script>
+  </body>
+</html>
+
